@@ -3,7 +3,11 @@ import type { TFunction } from 'i18next';
 import { ANTIGRAVITY_CONFIG } from '@/features/quota/providers/antigravity/data';
 import { antigravitySubscriptionApi, apiCallApi, type ApiCallResult } from '@/services/api';
 import { getAntigravityValidationError } from '@/services/api/antigravityValidation';
-import { ANTIGRAVITY_QUOTA_URLS, getStatusFromError } from '@/utils/quota';
+import {
+  ANTIGRAVITY_HUB_MANIFEST_URL,
+  ANTIGRAVITY_QUOTA_URLS,
+  getStatusFromError,
+} from '@/utils/quota';
 
 const originalRequest = apiCallApi.request;
 const originalSubscription = antigravitySubscriptionApi.get;
@@ -30,6 +34,10 @@ function mockResponses(responses: Array<ApiCallResult | Error>) {
     tierId: 'g1-pro-tier',
   });
   apiCallApi.request = async (request) => {
+    // The Hub version lookup is cached and unrelated to quota endpoint fallback.
+    if (request.url === ANTIGRAVITY_HUB_MANIFEST_URL) {
+      return { statusCode: 200, header: {}, body: null, bodyText: 'version: 2.34.0\n' };
+    }
     urls.push(request.url);
     const next = responses.shift();
     if (!next) throw new Error('Unexpected request');

@@ -20,7 +20,6 @@ import {
 } from '@/services/api';
 import {
   ANTIGRAVITY_QUOTA_URLS,
-  ANTIGRAVITY_REQUEST_HEADERS,
   normalizeStringValue,
   parseAntigravityPayload,
   buildAntigravityQuotaGroups,
@@ -34,6 +33,7 @@ import {
   AntigravityValidationError,
   getAntigravityValidationError,
 } from '@/services/api/antigravityValidation';
+import { getAntigravityRequestHeaders } from '@/services/api/antigravityUserAgent';
 import { normalizeAuthIndex } from '@/utils/authIndex';
 import type { QuotaProviderData } from '../types';
 
@@ -136,6 +136,7 @@ const fetchAntigravityQuota = async (
     throw new Error(t('antigravity_quota.missing_project_id'));
   }
   const requestBody = JSON.stringify({ project: projectId });
+  const headers = await getAntigravityRequestHeaders();
   const subscriptionPromise = antigravitySubscriptionApi
     .get(authIndex)
     .then(toAntigravityQuotaSubscription)
@@ -155,7 +156,7 @@ const fetchAntigravityQuota = async (
         authIndex,
         method: 'POST',
         url,
-        header: { ...ANTIGRAVITY_REQUEST_HEADERS },
+        header: { ...headers },
         data: requestBody,
       });
 

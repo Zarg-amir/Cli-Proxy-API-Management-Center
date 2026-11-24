@@ -1,7 +1,7 @@
 import { apiCallApi, getApiCallErrorMessage } from './apiCall';
+import { getAntigravityRequestHeaders } from './antigravityUserAgent';
 import {
   ANTIGRAVITY_CODE_ASSIST_URL,
-  ANTIGRAVITY_REQUEST_HEADERS,
   createStatusError,
   normalizeStringValue,
   parseAntigravityPayload,
@@ -75,7 +75,7 @@ export const antigravitySubscriptionApi = {
       authIndex,
       method: 'POST',
       url: ANTIGRAVITY_CODE_ASSIST_URL,
-      header: { ...ANTIGRAVITY_REQUEST_HEADERS },
+      header: await getAntigravityRequestHeaders(),
       data: CODE_ASSIST_REQUEST_BODY,
     });
 

@@ -74,28 +74,31 @@ export const ANTIGRAVITY_QUOTA_URLS = [
 export const ANTIGRAVITY_CODE_ASSIST_URL =
   'https://daily-cloudcode-pa.googleapis.com/v1internal:loadCodeAssist';
 
-// Keep aligned with the backend Antigravity Hub UA (internal/misc/antigravity_version.go):
-// Cloud Code rejects newer models for clients below 2.23.0.
-export const ANTIGRAVITY_HUB_VERSION = '2.23.0';
-export const ANTIGRAVITY_HUB_PLATFORM = 'darwin/arm64';
-
-type AntigravityUserAgentOptions = {
-  version?: string;
-  platform?: string;
+// Mirrors the backend Antigravity Hub UA (CLIProxyAPI internal/misc/antigravity_version.go) so
+// quota checks look identical to the backend's own Antigravity traffic for the same account.
+// The live version comes from the same Hub updater manifest the backend reads
+// (see services/api/antigravityUserAgent.ts); these are only the fallbacks.
+export const ANTIGRAVITY_HUB_MANIFEST_URL =
+  'https://antigravity-hub-auto-updater-974169037036.us-central1.run.app/manifest/latest-arm64-mac.yml';
+export const ANTIGRAVITY_HUB_FALLBACK_VERSION = '2.24.0';
+export const ANTIGRAVITY_HUB_PLATFORM = 'os_type=darwin; arch=arm64';
+// Changelists belong to specific Hub releases; unknown releases send no `cl=`.
+export const ANTIGRAVITY_HUB_CHANGELISTS: Readonly<Record<string, string>> = {
+  '2.23.0': '998057262',
+  '2.24.0': '1000335682',
 };
 
-export const buildAntigravityUserAgent = ({
-  version = ANTIGRAVITY_HUB_VERSION,
-  platform = ANTIGRAVITY_HUB_PLATFORM,
-}: AntigravityUserAgentOptions = {}) => `antigravity/hub/${version} ${platform}`;
+export const buildAntigravityUserAgent = (version: string = ANTIGRAVITY_HUB_FALLBACK_VERSION) => {
+  const changelist = ANTIGRAVITY_HUB_CHANGELISTS[version];
+  const metadata = `aidev_client; ${ANTIGRAVITY_HUB_PLATFORM}${changelist ? `; cl=${changelist}` : ''}`;
+  return `antigravity/hub/${version} (${metadata})`;
+};
 
-export const ANTIGRAVITY_USER_AGENT = buildAntigravityUserAgent();
-
-export const ANTIGRAVITY_REQUEST_HEADERS = {
+export const buildAntigravityRequestHeaders = (userAgent: string): Record<string, string> => ({
   Authorization: 'Bearer $TOKEN$',
   'Content-Type': 'application/json',
-  'User-Agent': ANTIGRAVITY_USER_AGENT,
-};
+  'User-Agent': userAgent,
+});
 
 // Claude API configuration
 export const CLAUDE_PROFILE_URL = 'https://api.anthropic.com/api/oauth/profile';
