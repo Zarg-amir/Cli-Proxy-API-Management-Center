@@ -5,8 +5,8 @@
  * 规则：各家最高个人档 = flagship；其下的付费个人档 = premium；入门付费档、
  * 团队/商业套餐与免费档 = standard。
  *
- * - flagship：Codex Pro 500、Kimi Allegro、Claude Max 20x、Antigravity Ultra、SuperGrok Heavy
- * - premium： Codex Pro 200 / Pro 100、Claude Max 5x / Max（未区分）、
+ * - flagship：Codex Pro 500、Kimi Allegro、Claude Ultra（max_20x）、Antigravity Ultra、SuperGrok Heavy
+ * - premium： Codex Pro 200 / Pro 100、Claude Max（max_5x）/ Max（未区分）、
  *            Kimi Allegretto、Antigravity Ultra Lite、SuperGrok、xAI 付费 API
  * - standard：Plus、Team、Business（含 Business Premium）、Pro（Claude /
  *            Antigravity）、Kimi Moderato / Andante、Free，以及档位未知
@@ -48,7 +48,7 @@ export function resolveAntigravityCardTier(plan: string | null | undefined): Quo
 
 export function resolveClaudeCardTier(planType: string | null | undefined): QuotaCardTier {
   if (planType === 'plan_max20') return 'flagship';
-  // 未区分 5x/20x 的 Max 按低一档保守处理。
+  // 未区分 Max / Ultra 的 Max 按低一档保守处理。
   if (planType === 'plan_max5' || planType === 'plan_max') return 'premium';
   return 'standard';
 }

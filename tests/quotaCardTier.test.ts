@@ -78,7 +78,7 @@ describe('quota plan tier ladder', () => {
     expect(resolveAntigravityCardTier(null)).toBe('standard');
   });
 
-  test('Claude: Max 20x is flagship, Max 5x and an unspecified Max are premium', () => {
+  test('Claude: Ultra (20x) is flagship, Max (5x) and an unspecified Max are premium', () => {
     expect(resolveClaudeCardTier('plan_max20')).toBe('flagship');
     expect(resolveClaudeCardTier('plan_max5')).toBe('premium');
     expect(resolveClaudeCardTier('plan_max')).toBe('premium');
